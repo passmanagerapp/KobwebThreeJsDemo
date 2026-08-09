@@ -2,9 +2,6 @@
 
 An interactive 3D product configurator built entirely in **Kotlin** — no JavaScript written by hand.
 
-Live demo: [ahrarwood.com/create-miniature-bookshelf](https://ahrarwood.com/create-miniature-bookshelf) (select the Beech-Pine option)
-
-![demo screenshot placeholder](docs/screenshot.png)
 
 ---
 
@@ -140,15 +137,6 @@ No JavaScript files needed — the Kotlin compiler and webpack bundle everything
 ### Getting the 3D model
 
 The `.glb` file is too large for git. Download it from the live site or use your own:
-
-```bash
-# Using wget
-wget https://ahrarwood.com/raw/bookshelf2.glb \
-     -O site/src/jsMain/resources/public/raw/bookshelf2.glb
-
-# Or curl
-curl -L https://ahrarwood.com/raw/bookshelf2.glb \
-     -o site/src/jsMain/resources/public/raw/bookshelf2.glb
 ```
 
 > You can also substitute any GLTF/GLB model — the viewer is generic.  
@@ -196,8 +184,3 @@ The output lands in `.kobweb/site/` and can be deployed to any static host (Netl
 - `MeshPhysicalMaterial` — PBR material that reacts to the scene lights
 
 ---
-
-## Credits
-
-3D model and product by **AhrarWood** — handcrafted beech-pine bookshelves.  
-Visit the shop: [ahrarwood.etsy.com](https://ahrarwood.etsy.com)
