@@ -11,7 +11,6 @@ import com.example.bookshelf.threejs.MeshPhysicalMaterial
 import com.example.bookshelf.threejs.Scene
 import com.example.bookshelf.threejs.Texture
 import com.example.bookshelf.threejs.setupBookshelfModel
-import com.varabyte.kobweb.compose.css.Cursor
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.foundation.layout.Arrangement
 import com.varabyte.kobweb.compose.foundation.layout.Box
@@ -21,40 +20,31 @@ import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
-import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.color
-import com.varabyte.kobweb.compose.ui.modifiers.cursor
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxSize
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.margin
-import com.varabyte.kobweb.compose.ui.modifiers.onClick
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.core.Page
 import com.varabyte.kobweb.silk.components.text.SpanText
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
 import com.varabyte.kobweb.silk.theme.breakpoint.rememberBreakpoint
-import kotlinx.browser.window
 import org.jetbrains.compose.web.css.Color
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Img
 
-// ---------------------------------------------------------------------------
-// Color palette — each entry maps to an Etsy variation so the order button
-// opens the right product page automatically.
-// ---------------------------------------------------------------------------
 private val WOOD_PAINTS = listOf(
-    WoodPaint("Oak / White",      Color("#aa7c4f"), Color("#d7d6c8"), etsyVariationId = 5011440445),
-    WoodPaint("Honey Walnut",     Color("#c08951"), Color("#614e40"), etsyVariationId = 4970719470),
-    WoodPaint("Maun Beech",       Color("#8d372d"), Color("#c8ab7b"), etsyVariationId = 4970719472),
-    WoodPaint("White / White",    Color("#d7d6c8"), Color("#d7d6c8"), etsyVariationId = 4970719474),
-    WoodPaint("Walnut / Walnut",  Color("#c17d50"), Color("#614e40"), etsyVariationId = 4970719476),
+    WoodPaint("Oak / White",      Color("#aa7c4f"), Color("#d7d6c8")),
+    WoodPaint("Honey Walnut",     Color("#c08951"), Color("#614e40")),
+    WoodPaint("Maun Beech",       Color("#8d372d"), Color("#c8ab7b")),
+    WoodPaint("White / White",    Color("#d7d6c8"), Color("#d7d6c8")),
+    WoodPaint("Walnut / Walnut",  Color("#c17d50"), Color("#614e40")),
 )
-
-private const val ETSY_BASE_URL = "https://ahrarwood.etsy.com/listing/1821311646?variation1="
 
 // ---------------------------------------------------------------------------
 // Page
@@ -115,9 +105,65 @@ fun IndexPage() {
             )
         }
 
+        // ---- Tech-stack strip ---------------------------------------------
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .backgroundColor(Color("#1a1a1a"))
+                .padding(topBottom = 8.px, leftRight = if (isMobile) 16.px else 48.px),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SpanText(
+                text = "Built with",
+                modifier = Modifier
+                    .fontSize(11.px)
+                    .color(Color("#888888"))
+                    .margin(right = 10.px)
+                    .styleModifier { property("white-space", "nowrap") }
+            )
+            listOf(
+                Triple("Kobweb",          "#7b5ea7", "/raw/kobweb1.png"),
+                Triple("Jetpack Compose", "#4285f4", "/raw/compose.png"),
+                Triple("Kotlin/JS",       "#f88900", null),
+                Triple("Three.js",        "#049ef4", "/raw/three.png"),
+            ).forEach { (label, bg, icon) ->
+                Div(attrs = {
+                    style {
+                        property("background", bg)
+                        property("border-radius", "4px")
+                        property("white-space", "nowrap")
+                        property("display", "inline-flex")
+                        property("align-items", "center")
+                        property("gap", "4px")
+                        property("padding", "3px 8px")
+                        property("margin-right", "6px")
+                    }
+                }) {
+                    if (icon != null) {
+                        Img(src = icon, attrs = {
+                            style {
+                                property("width", "14px")
+                                property("height", "14px")
+                                property("object-fit", "contain")
+                            }
+                        })
+                    }
+                    SpanText(
+                        text = label,
+                        modifier = Modifier
+                            .fontSize(11.px)
+                            .fontWeight(FontWeight.Bold)
+                            .color(Colors.White)
+                    )
+                }
+            }
+        }
+
         // ---- Main content area --------------------------------------------
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .styleModifier { property("min-height", "calc(100vh - 64px)") },
             contentAlignment = Alignment.Center
         ) {
             // Color picker — floated to the left on desktop, top on mobile
@@ -244,63 +290,24 @@ fun IndexPage() {
             }
 
             // 3D viewer
-            Box(
-                modifier = Modifier.align(Alignment.Center),
-                contentAlignment = Alignment.Center
-            ) {
-                Div(attrs = {
-                    id("bookshelf-container")
-                    style {
-                        property("overflow", "hidden")
-                        property("position", "relative")
-                    }
-                }) {
-                    // LaunchedEffect runs once when this composable first enters
-                    // the composition. It calls into Three.js and stores the
-                    // returned Scene reference in Compose state so the color
-                    // picker callbacks above can mutate it.
-                    LaunchedEffect(Unit) {
-                        scene.value = setupBookshelfModel(
-                            containerId = "bookshelf-container",
-                            width = viewerWidth,
-                            height = viewerHeight
-                        )
-                    }
+            Div(attrs = {
+                id("bookshelf-container")
+                style {
+                    property("position", "relative")
+                    property("overflow", "hidden")
+                    property("width", "${viewerWidth.toInt()}px")
+                    property("height", "${viewerHeight.toInt()}px")
+                }
+            }) {
+                LaunchedEffect(Unit) {
+                    scene.value = setupBookshelfModel(
+                        containerId = "bookshelf-container",
+                        width = viewerWidth,
+                        height = viewerHeight
+                    )
                 }
             }
 
-            // Order button
-            Box(
-                modifier = Modifier
-                    .align(
-                        if (isMobile) Alignment.BottomCenter
-                        else Alignment.BottomEnd
-                    )
-                    .margin(
-                        bottom = if (isMobile) 16.px else 40.px,
-                        right  = if (isMobile) 0.px  else 40.px
-                    )
-                    .backgroundColor(Color("#ead8b4"))
-                    .borderRadius(25.px)
-                    .padding(topBottom = 12.px, leftRight = 28.px)
-                    .cursor(Cursor.Pointer)
-                    .onClick {
-                        val varId = WOOD_PAINTS[selectedColorIndex.value].etsyVariationId
-                        window.open("$ETSY_BASE_URL$varId", target = "_blank")
-                    }
-                    .styleModifier {
-                        property("transition", "opacity 0.15s ease, transform 0.15s ease")
-                    }
-            ) {
-                SpanText(
-                    text = "Order on Etsy →",
-                    modifier = Modifier
-                        .fontWeight(FontWeight.Bold)
-                        .fontSize(if (isMobile) 14.px else 16.px)
-                        .color(Color("#333333"))
-                        .styleModifier { property("user-select", "none") }
-                )
-            }
         }
     }
 }

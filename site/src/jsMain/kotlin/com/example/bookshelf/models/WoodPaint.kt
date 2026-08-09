@@ -16,5 +16,4 @@ data class WoodPaint(
     val name: String,
     val exteriorColor: CSSColorValue,
     val interiorColor: CSSColorValue,
-    val etsyVariationId: Long
 )

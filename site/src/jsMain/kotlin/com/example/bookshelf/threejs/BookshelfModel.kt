@@ -81,12 +81,12 @@ fun setupBookshelfModel(
         preserveDrawingBuffer = true
     }
     val renderer = WebGLRenderer(rendererOptions)
-    renderer.setClearColor(0xffffff, 0.0)
+    renderer.setClearColor(0x000000, 0.0)
+    renderer.setPixelRatio(window.devicePixelRatio)
     renderer.setSize(width.toInt(), height.toInt())
     renderer.outputColorSpace = "srgb"
-    renderer.setPixelRatio(window.devicePixelRatio)
-    renderer.toneMapping = 5          // ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.0
+    renderer.toneMapping = 4          // ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.2
     document.getElementById(containerId)?.appendChild(renderer.domElement)
 
     // -----------------------------------------------------------------------
@@ -94,12 +94,15 @@ fun setupBookshelfModel(
     // -----------------------------------------------------------------------
     val controls = OrbitControls(camera, renderer.domElement)
 
+    // Start the render loop immediately so the canvas is active before the model loads.
+    startRenderLoop(renderer, scene, camera, controls)
+
     // -----------------------------------------------------------------------
     // Load the GLB model from /public/raw/bookshelf2.glb
     // -----------------------------------------------------------------------
     val loader = GLTFLoader()
     loader.load(
-        url = "raw/bookshelf2.glb",
+        url = "/raw/bookshelf2.glb",
         onLoad = { gltf ->
             removeLoading()
 
@@ -117,7 +120,6 @@ fun setupBookshelfModel(
             gltf.scene.asDynamic().scale.set(scale, scale, scale)
 
             scene.add(gltf.scene)
-            startRenderLoop(renderer, scene, camera, controls)
         },
         onProgress = { event ->
             // Update the circular SVG progress indicator
