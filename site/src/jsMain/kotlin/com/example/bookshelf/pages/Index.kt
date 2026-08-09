@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.example.bookshelf.components.WoodColorSwatch
 import com.example.bookshelf.models.WoodPaint
-import com.example.bookshelf.threejs.Color
+import com.example.bookshelf.threejs.Color as ThreeColor
 import com.example.bookshelf.threejs.MeshPhysicalMaterial
 import com.example.bookshelf.threejs.Scene
 import com.example.bookshelf.threejs.Texture
@@ -32,16 +32,13 @@ import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.onClick
 import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.compose.ui.modifiers.styleModifier
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.core.Page
 import com.varabyte.kobweb.silk.components.text.SpanText
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
-import com.varabyte.kobweb.silk.style.css
 import com.varabyte.kobweb.silk.theme.breakpoint.rememberBreakpoint
 import kotlinx.browser.window
 import org.jetbrains.compose.web.css.Color
-import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
 
@@ -188,10 +185,10 @@ fun IndexPage() {
                                     // Oak / White — restore original wood texture
                                     0 -> {
                                         matExt.map = origExteriorTexture.value
-                                        matExt.color = Color()
+                                        matExt.color = ThreeColor()
                                         matExt.needsUpdate = true
                                         matInt.map = origInteriorTexture.value
-                                        matInt.color = Color()
+                                        matInt.color = ThreeColor()
                                         matInt.needsUpdate = true
                                     }
                                     // Honey Walnut
