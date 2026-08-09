@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Kobweb
+.kobweb/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 3D model (large binary — see README for download instructions)
+site/src/jsMain/resources/public/raw/*.glb
